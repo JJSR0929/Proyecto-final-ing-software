@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCore — Sistema de Gestión Hospitalaria</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ═══════════════════════════════════════════════
+     VARIABLES GLOBALES
+  ═══════════════════════════════════════════════ */
+  :root {
+    --sidebar-w: 240px;
+    --topbar-h: 52px;
+
+    /* Palette */
+    --bg-app:      #0d1117;
+    --bg-sidebar:  #161b22;
+    --bg-card:     #1c2333;
+    --bg-card2:    #21293a;
+    --bg-hover:    #243044;
+    --bg-input:    #1a2232;
+
+    --border:      #2a3548;
+    --border-light:#334060;
+
+    --text-primary:   #e6edf3;
+    --text-secondary: #8b9cb8;
+    --text-muted:     #5a6a85;
+
+    --accent-blue:   #2f81f7;
+    --accent-teal:   #1abc9c;
+    --accent-purple: #8b5cf6;
+    --accent-amber:  #f59e0b;
+    --accent-red:    #ef4444;
+    --accent-pink:   #ec4899;
+    --accent-green:  #22c55e;
+    --accent-cyan:   #06b6d4;
+
+    --col-todo:    #2f81f7;
+    --col-doing:   #f59e0b;
+    --col-done:    #22c55e;
+
+    --radius-sm:  6px;
+    --radius-md:  10px;
+    --radius-lg:  14px;
+    --shadow-card: 0 2px 12px rgba(0,0,0,0.35);
+    --transition: 0.18s ease;
+  }
+
+  /* ═══════════════════════════════════════════════
+     RESET & BASE
+  ═══════════════════════════════════════════════ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-app); color: var(--text-primary); font-size: 13px; overflow: hidden; }
+  button { font-family: inherit; cursor: pointer; border: none; }
+  input, select, textarea { font-family: inherit; }
+  a { text-decoration: none; color: inherit; }
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+  /* ═══════════════════════════════════════════════
+     LAYOUT
+  ═══════════════════════════════════════════════ */
+  #app { display: flex; height: 100vh; overflow: hidden; }
+
+  /* ═══════════════════════════════════════════════
+     SIDEBAR
+  ═══════════════════════════════════════════════ */
+  #sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 100;
+    transition: width var(--transition);
+  }
+
+  .sidebar-logo {
+    display: flex; align-items: center; gap: 10px;
+    padding: 16px 16px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent-blue), var(--accent-teal));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .logo-text { font-size: 15px; font-weight: 800; letter-spacing: -0.3px; }
+  .logo-sub  { font-size: 10px; color: var(--text-muted); font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; }
+
+  .sidebar-section { padding: 14px 10px 6px; }
+  .sidebar-section-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.8px;
+    text-transform: uppercase; color: var(--text-muted);
+    padding: 0 8px 8px;
+  }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: var(--radius-sm);
+    cursor: pointer; transition: background var(--transition);
+    color: var(--text-secondary); font-weight: 500; font-size: 12.5px;
+    margin-bottom: 2px;
+  }
+  .nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .nav-item.active {
+    background: rgba(47,129,247,0.15);
+    color: var(--accent-blue);
+  }
+  .nav-item .nav-icon { font-size: 15px; width: 20px; text-align: center; }
+  .nav-badge {
+    margin-left: auto; background: var(--accent-blue);
+    color: #fff; font-size: 10px; font-weight: 700;
+    padding: 1px 6px; border-radius: 99px;
+  }
+  .nav-badge.red   { background: var(--accent-red); }
+  .nav-badge.amber { background: var(--accent-amber); color: #000; }
+  .nav-badge.green { background: var(--accent-green); color: #000; }
+
+  .sidebar-footer {
+    margin-top: auto; padding: 12px 10px;
+    border-top: 1px solid var(--border);
+  }
+  .user-card {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: var(--radius-sm);
+    cursor: pointer; transition: background var(--transition);
+  }
+  .user-card:hover { background: var(--bg-hover); }
+  .user-avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; flex-shrink: 0;
+  }
+  .user-name  { font-size: 12px; font-weight: 600; }
+  .user-role  { font-size: 10px; color: var(--text-muted); }
+
+  /* ═══════════════════════════════════════════════
+     MAIN AREA
+  ═══════════════════════════════════════════════ */
+  #main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* ═══════════════════════════════════════════════
+     TOPBAR
+  ═══════════════════════════════════════════════ */
+  #topbar {
+    height: var(--topbar-h); min-height: var(--topbar-h);
+    background: var(--bg-sidebar); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+    padding: 0 20px; z-index: 50;
+  }
+  .topbar-breadcrumb {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--text-muted);
+  }
+  .topbar-breadcrumb .active { color: var(--text-primary); font-weight: 600; }
+  .topbar-sep { color: var(--border-light); }
+
+  .topbar-search {
+    margin-left: auto; display: flex; align-items: center; gap: 8px;
+    background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 6px 12px;
+    transition: border-color var(--transition);
+    width: 220px;
+  }
+  .topbar-search:focus-within { border-color: var(--accent-blue); }
+  .topbar-search input {
+    background: none; border: none; outline: none; color: var(--text-primary);
+    font-size: 12px; width: 100%;
+  }
+  .topbar-search input::placeholder { color: var(--text-muted); }
+
+  .topbar-actions { display: flex; align-items: center; gap: 6px; }
+  .topbar-btn {
+    width: 32px; height: 32px; border-radius: var(--radius-sm);
+    background: var(--bg-card); border: 1px solid var(--border);
+    color: var(--text-secondary); font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all var(--transition); position: relative;
+  }
+  .topbar-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .topbar-btn .dot {
+    position: absolute; top: 5px; right: 5px;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent-red); border: 1px solid var(--bg-sidebar);
+  }
+  .btn-primary {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--accent-blue); color: #fff;
+    padding: 7px 14px; border-radius: var(--radius-sm);
+    font-size: 12px; font-weight: 600;
+    transition: opacity var(--transition);
+  }
+  .btn-primary:hover { opacity: 0.85; }
+
+  /* ═══════════════════════════════════════════════
+     CONTENT AREA
+  ═══════════════════════════════════════════════ */
+  #content {
+    flex: 1; overflow-y: auto; padding: 20px 24px;
+  }
+
+  /* ═══════════════════════════════════════════════
+     VIEWS (pages)
+  ═══════════════════════════════════════════════ */
+  .view { display: none; animation: fadeIn 0.2s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(4px); } to { opacity:1; transform: none; } }
+
+  /* ═══════════════════════════════════════════════
+     PAGE HEADER
+  ═══════════════════════════════════════════════ */
+  .page-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .page-title { font-size: 20px; font-weight: 800; letter-spacing: -0.4px; }
+  .page-sub   { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+
+  /* ═══════════════════════════════════════════════
+     METRIC CARDS ROW
+  ═══════════════════════════════════════════════ */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px; margin-bottom: 22px;
+  }
+  .metric-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius-md); padding: 16px;
+    transition: transform var(--transition), border-color var(--transition);
+    cursor: default;
+  }
+  .metric-card:hover { transform: translateY(-1px); border-color: var(--border-light); }
+  .metric-top  { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .metric-icon { font-size: 18px; }
+  .metric-delta {
+    font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px;
+  }
+  .metric-delta.up   { background: rgba(34,197,94,0.15);  color: var(--accent-green); }
+  .metric-delta.down { background: rgba(239,68,68,0.15);  color: var(--accent-red); }
+  .metric-delta.neutral { background: rgba(139,92,246,0.15); color: var(--accent-purple); }
+  .metric-value { font-size: 26px; font-weight: 800; letter-spacing: -1px; font-family: 'JetBrains Mono', monospace; }
+  .metric-label { font-size: 11px; color: var(--text-muted); margin-top: 3px; font-weight: 500; }
+
+  /* ═══════════════════════════════════════════════
+     KANBAN BOARD
+  ═══════════════════════════════════════════════ */
+  .kanban-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .kanban-title { font-size: 14px; font-weight: 700; }
+  .kanban-filters { display: flex; gap: 6px; }
+  .filter-btn {
+    padding: 5px 12px; border-radius: var(--radius-sm);
+    background: var(--bg-card); border: 1px solid var(--border);
+    color: var(--text-secondary); font-size: 11px; font-weight: 600;
+    transition: all var(--transition); cursor: pointer;
+  }
+  .filter-btn:hover, .filter-btn.active { background: rgba(47,129,247,0.15); color: var(--accent-blue); border-color: var(--accent-blue); }
+
+  .kanban-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+  .kanban-col { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); display: flex; flex-direction: column; }
+  .col-header {
+    padding: 12px 14px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .col-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .col-name { font-size: 12px; font-weight: 700; }
+  .col-count {
+    margin-left: auto; background: var(--bg-app); color: var(--text-muted);
+    font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 99px;
+  }
+
+  .col-cards { padding: 10px; display: flex; flex-direction: column; gap: 8px; min-height: 120px; }
+
+  .k-card {
+    background: var(--bg-card2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 12px;
+    cursor: pointer; transition: all var(--transition);
+    border-left: 3px solid transparent;
+  }
+  .k-card:hover { background: var(--bg-hover); border-color: var(--border-light); transform: translateY(-1px); }
+  .k-card.priority-high  { border-left-color: var(--accent-red); }
+  .k-card.priority-mid   { border-left-color: var(--accent-amber); }
+  .k-card.priority-low   { border-left-color: var(--accent-green); }
+
+  .k-card-top { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+  .k-tag {
+    font-size: 10px; font-weight: 700; padding: 2px 7px;
+    border-radius: 99px; letter-spacing: 0.3px;
+  }
+  .tag-blue   { background: rgba(47,129,247,0.15);  color: var(--accent-blue); }
+  .tag-teal   { background: rgba(26,188,156,0.15);  color: var(--accent-teal); }
+  .tag-purple { background: rgba(139,92,246,0.15);  color: var(--accent-purple); }
+  .tag-amber  { background: rgba(245,158,11,0.15);  color: var(--accent-amber); }
+  .tag-red    { background: rgba(239,68,68,0.15);   color: var(--accent-red); }
+  .tag-green  { background: rgba(34,197,94,0.15);   color: var(--accent-green); }
+  .tag-pink   { background: rgba(236,72,153,0.15);  color: var(--accent-pink); }
+  .tag-cyan   { background: rgba(6,182,212,0.15);   color: var(--accent-cyan); }
+
+  .k-card-id { font-size: 10px; color: var(--text-muted); margin-left: auto; font-family: 'JetBrains Mono', monospace; }
+  .k-card-title { font-size: 12.5px; font-weight: 600; line-height: 1.4; margin-bottom: 8px; }
+  .k-card-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .k-chip { font-size: 10px; color: var(--text-muted); display: flex; align-items: center; gap: 3px; }
+  .k-avatar { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; flex-shrink: 0; }
+
+  /* ═══════════════════════════════════════════════
+     TABLE SECTION
+  ═══════════════════════════════════════════════ */
+  .section-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius-md); overflow: hidden; margin-bottom: 20px;
+  }
+  .section-head {
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title { font-size: 13px; font-weight: 700; }
+  .section-count { font-size: 11px; color: var(--text-muted); }
+  .section-tools { margin-left: auto; display: flex; gap: 6px; }
+
+  .btn-sm {
+    padding: 5px 12px; border-radius: var(--radius-sm);
+    font-size: 11px; font-weight: 600;
+    background: var(--bg-hover); border: 1px solid var(--border);
+    color: var(--text-secondary); transition: all var(--transition); cursor: pointer;
+  }
+  .btn-sm:hover { color: var(--text-primary); border-color: var(--border-light); }
+  .btn-sm.primary { background: var(--accent-blue); color: #fff; border-color: transparent; }
+  .btn-sm.primary:hover { opacity: 0.85; }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    padding: 10px 16px; text-align: left;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase;
+    color: var(--text-muted); border-bottom: 1px solid var(--border);
+    background: var(--bg-card);
+    white-space: nowrap;
+  }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background var(--transition); cursor: pointer; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--bg-hover); }
+  tbody td { padding: 11px 16px; font-size: 12px; vertical-align: middle; }
+
+  .td-id { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10px; font-weight: 700; padding: 3px 8px;
+    border-radius: 99px; white-space: nowrap;
+  }
+  .badge-dot { width: 5px; height: 5px; border-radius: 50%; }
+
+  /* Estados */
+  .s-active    { background: rgba(34,197,94,0.12);  color: var(--accent-green); }
+  .s-pending   { background: rgba(245,158,11,0.12); color: var(--accent-amber); }
+  .s-inactive  { background: rgba(90,106,133,0.15); color: var(--text-muted); }
+  .s-cancelled { background: rgba(239,68,68,0.12);  color: var(--accent-red); }
+  .s-hosp      { background: rgba(139,92,246,0.12); color: var(--accent-purple); }
+  .s-paid      { background: rgba(6,182,212,0.12);  color: var(--accent-cyan); }
+
+  /* ═══════════════════════════════════════════════
+     MODAL
+  ═══════════════════════════════════════════════ */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6); z-index: 1000;
+    align-items: center; justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); width: 520px; max-width: 95vw;
+    max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    animation: modalIn 0.2s ease;
+  }
+  @keyframes modalIn { from { opacity:0; transform: scale(0.96) translateY(-10px); } to { opacity:1; transform: none; } }
+  .modal-header {
+    padding: 18px 22px 14px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title { font-size: 15px; font-weight: 800; }
+  .modal-close {
+    width: 28px; height: 28px; border-radius: var(--radius-sm);
+    background: var(--bg-hover); border: 1px solid var(--border);
+    color: var(--text-secondary); font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all var(--transition);
+  }
+  .modal-close:hover { color: var(--text-primary); }
+  .modal-body { padding: 20px 22px; }
+  .modal-footer { padding: 14px 22px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1/-1; }
+  .form-label { font-size: 11px; font-weight: 700; color: var(--text-secondary); letter-spacing: 0.3px; text-transform: uppercase; }
+  .form-input {
+    background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 8px 11px;
+    color: var(--text-primary); font-size: 12.5px; font-family: inherit;
+    transition: border-color var(--transition); outline: none;
+  }
+  .form-input:focus { border-color: var(--accent-blue); }
+  .form-select { appearance: none; cursor: pointer; }
+
+  /* ═══════════════════════════════════════════════
+     QUICK STATS ROW (dashboard bottom)
+  ═══════════════════════════════════════════════ */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+  .three-col { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 20px; }
+
+  .mini-list { padding: 0 4px; }
+  .mini-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: var(--radius-sm);
+    transition: background var(--transition); cursor: pointer;
+  }
+  .mini-item:hover { background: var(--bg-hover); }
+  .mini-item-icon { font-size: 15px; width: 22px; text-align: center; }
+  .mini-item-text { flex: 1; }
+  .mini-item-name { font-size: 12px; font-weight: 600; }
+  .mini-item-sub  { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+  .mini-item-val  { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+
+  /* Progress bars */
+  .progress-row { padding: 4px 14px 10px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-secondary); margin-bottom: 5px; }
+  .progress-bar { height: 5px; background: var(--bg-hover); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 99px; transition: width 0.6s ease; }
+
+  /* ═══════════════════════════════════════════════
+     HABITACIONES GRID
+  ═══════════════════════════════════════════════ */
+  .rooms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap: 10px; padding: 14px; }
+  .room-card {
+    background: var(--bg-card2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 14px; cursor: pointer;
+    transition: all var(--transition); text-align: center;
+  }
+  .room-card:hover { transform: translateY(-2px); border-color: var(--border-light); }
+  .room-card.occupied { border-color: rgba(239,68,68,0.4); background: rgba(239,68,68,0.05); }
+  .room-card.available { border-color: rgba(34,197,94,0.4); background: rgba(34,197,94,0.05); }
+  .room-card.maintenance { border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.05); }
+  .room-num { font-size: 22px; font-weight: 800; font-family: 'JetBrains Mono',monospace; letter-spacing: -1px; }
+  .room-type { font-size: 10px; color: var(--text-muted); margin: 3px 0 8px; }
+  .room-status-dot { width: 8px; height: 8px; border-radius: 50%; margin: 0 auto 4px; }
+  .occupied .room-status-dot   { background: var(--accent-red); }
+  .available .room-status-dot  { background: var(--accent-green); }
+  .maintenance .room-status-dot { background: var(--accent-amber); }
+  .room-patient { font-size: 10px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+    background: var(--bg-card); border: 1px solid var(--accent-green);
+    color: var(--text-primary); padding: 12px 18px; border-radius: var(--radius-md);
+    font-size: 12.5px; font-weight: 600;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    display: flex; align-items: center; gap: 10px;
+    transform: translateY(80px); opacity: 0;
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .toast.show { transform: none; opacity: 1; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ════════════════════ SIDEBAR ════════════════════ -->
+  <nav id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🏥</div>
+      <div>
+        <div class="logo-text">MediCore</div>
+        <div class="logo-sub">Hospital System</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Principal</div>
+      <div class="nav-item active" onclick="navigate('dashboard', this)">
+        <span class="nav-icon">⚡</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="navigate('pacientes', this)">
+        <span class="nav-icon">🧑‍⚕️</span> Pacientes
+        <span class="nav-badge">142</span>
+      </div>
+      <div class="nav-item" onclick="navigate('medicos', this)">
+        <span class="nav-icon">👨‍⚕️</span> Médicos
+        <span class="nav-badge green">28</span>
+      </div>
+      <div class="nav-item" onclick="navigate('citas', this)">
+        <span class="nav-icon">📅</span> Citas
+        <span class="nav-badge amber">9</span>
+      </div>
+      <div class="nav-item" onclick="navigate('historias', this)">
+        <span class="nav-icon">📋</span> Historias Clínicas
+      </div>
+      <div class="nav-item" onclick="navigate('habitaciones', this)">
+        <span class="nav-icon">🛏️</span> Habitaciones
+        <span class="nav-badge red">3</span>
+      </div>
+      <div class="nav-item" onclick="navigate('facturacion', this)">
+        <span class="nav-icon">💳</span> Facturación
+        <span class="nav-badge">7</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Reportes</div>
+      <div class="nav-item" onclick="navigate('dashboard', this)"><span class="nav-icon">📊</span> Estadísticas</div>
+      <div class="nav-item" onclick="navigate('dashboard', this)"><span class="nav-icon">📁</span> Exportar Datos</div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Sistema</div>
+      <div class="nav-item" onclick="navigate('dashboard', this)"><span class="nav-icon">⚙️</span> Configuración</div>
+      <div class="nav-item" onclick="navigate('dashboard', this)"><span class="nav-icon">🔒</span> Roles y Permisos</div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar">DR</div>
+        <div>
+          <div class="user-name">Dr. Admin</div>
+          <div class="user-role">Administrador</div>
+        </div>
+        <span style="margin-left:auto; font-size:14px; color:var(--text-muted)">⚙</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ════════════════════ MAIN ════════════════════ -->
+  <div id="main">
+
+    <!-- TOPBAR -->
+    <div id="topbar">
+      <div class="topbar-breadcrumb">
+        <span>MediCore</span>
+        <span class="topbar-sep">›</span>
+        <span class="active" id="breadcrumb-label">Dashboard</span>
+      </div>
+      <div class="topbar-search">
+        <span style="color:var(--text-muted)">🔍</span>
+        <input type="text" placeholder="Buscar paciente, cita, factura…">
+      </div>
+      <div class="topbar-actions">
+        <button class="topbar-btn" title="Notificaciones"><span>🔔</span><span class="dot"></span></button>
+        <button class="topbar-btn" title="Ayuda"><span>❓</span></button>
+        <button class="btn-primary" onclick="showModal('modal-nuevo')"><span>＋</span> Nuevo</button>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div id="content">
+
+      <!-- ══════════════ VIEW: DASHBOARD ══════════════ -->
+      <div class="view active" id="view-dashboard">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Dashboard General</div>
+            <div class="page-sub">Lunes, 02 de junio de 2026 · Hospital Central MediCore</div>
+          </div>
+          <div class="header-actions">
+            <button class="btn-sm">📥 Exportar</button>
+            <button class="btn-sm primary" onclick="showModal('modal-nuevo')">＋ Nuevo registro</button>
+          </div>
+        </div>
+
+        <!-- Métricas -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-top"><span class="metric-icon">🧑‍⚕️</span><span class="metric-delta up">↑ 5.2%</span></div>
+            <div class="metric-value">142</div>
+            <div class="metric-label">Pacientes Activos</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-top"><span class="metric-icon">📅</span><span class="metric-delta up">↑ 12%</span></div>
+            <div class="metric-value">38</div>
+            <div class="metric-label">Citas Hoy</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-top"><span class="metric-icon">🛏️</span><span class="metric-delta down">↓ 3%</span></div>
+            <div class="metric-value">24</div>
+            <div class="metric-label">Camas Ocupadas</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-top"><span class="metric-icon">👨‍⚕️</span><span class="metric-delta neutral">= 0%</span></div>
+            <div class="metric-value">28</div>
+            <div class="metric-label">Médicos Activos</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-top"><span class="metric-icon">💳</span><span class="metric-delta up">↑ 8.4%</span></div>
+            <div class="metric-value" style="font-size:18px">$48.2M</div>
+            <div class="metric-label">Facturación Mensual</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-top"><span class="metric-icon">🚨</span><span class="metric-delta down">↓ 1</span></div>
+            <div class="metric-value" style="color:var(--accent-red)">4</div>
+            <div class="metric-label">Urgencias Activas</div>
+          </div>
+        </div>
+
+        <!-- KANBAN BOARD -->
+        <div class="kanban-header">
+          <div class="kanban-title">🗂 Tablero de Procesos Hospitalarios</div>
+          <div class="kanban-filters">
+            <button class="filter-btn active">Todos</button>
+            <button class="filter-btn">Urgentes</button>
+            <button class="filter-btn">Hoy</button>
+            <button class="filter-btn">Mi área</button>
+          </div>
+        </div>
+
+        <div class="kanban-board">
+          <!-- COL: POR HACER -->
+          <div class="kanban-col">
+            <div class="col-header">
+              <div class="col-dot" style="background:var(--col-todo)"></div>
+              <span class="col-name">POR HACER</span>
+              <span class="col-count">6</span>
+            </div>
+            <div class="col-cards">
+
+              <div class="k-card priority-high">
+                <div class="k-card-top">
+                  <span class="k-tag tag-red">🚨 Urgente</span>
+                  <span class="k-card-id">HSP-081</span>
+                </div>
+                <div class="k-card-title">Evaluación neurológica paciente García</div>
+                <div class="k-card-meta">
+                  <span class="k-chip">📅 Hoy 14:30</span>
+                  <div class="k-avatar" style="background:#8b5cf6;margin-left:auto">RG</div>
+                </div>
+              </div>
+
+              <div class="k-card priority-high">
+                <div class="k-card-top">
+                  <span class="k-tag tag-blue">Registro</span>
+                  <span class="k-card-id">HSP-082</span>
+                </div>
+                <div class="k-card-title">Registro de 3 nuevos pacientes UCI</div>
+                <div class="k-card-meta">
+                  <span class="k-chip">📅 Hoy 15:00</span>
+                  <div class="k-avatar" style="background:#1abc9c;margin-left:auto">MV</div>
+                </div>
+              </div>
+
+              <div class="k-card priority-mid">
+                <div class="k-card-top">
+                  <span class="k-tag tag-amber">Cita</span>
+                  <span class="k-card-id">HSP-083</span>
+                </div>
+                <div class="k-card-title">Consulta cardiología — Sra. Martínez</div>
+                <div class="k-card-meta">
+                  <span class="k-chip">📅 Mañana 09:00</span>
+                  <div class="k-avatar" style="background:#2f81f7;margin-left:auto">LR</div>
+                </div>
+              </div>
+
+              <div class="k-card priority-mid">
+                <div class="k-card-top">
+                  <span class="k-tag tag-purple">Habitación</span>
+                  <span class="k-card-id">HSP-084</span>
+                </div>
+                <div class="k-card-title">Asignar habitación piso 3 a paciente nuevo</div>
+                <div class="k-card-meta">
+                  <span class="k-chip">🛏 Piso 3</span>
+                  <div class="k-avatar" style="background:#f59e0b;margin-left:auto">CA</div>
+                </div>
+              </div>
+
+              <div class="k-card priority-low">
+                <div class="k-card-top">
+                  <span class="k-tag tag-cyan">Factura</span>
+                  <span class="k-card-id">HSP-085</span>
+                </div>
+                <div class="k-card-title">Generar factura mensual EPS Sura</div>
+                <div class="k-card-meta">
+                  <span class="k-chip">💰 $2.4M</span>
+                  <div class="k-avatar" style="background:#ec4899;margin-left:auto">AF</div>
+                </div>
+              </div>
+
+              <div class="k-card priority-low">
+                <div class="k-card-top">
+                  <span class="k-tag tag-green">Alta</span>
+                  <span class="k-card-id">HSP-086</span>
+                </div>
+                <div class="k-card-title">Preparar alta médica Ramírez — hab. 201</div>
+                <div class="k-card-meta">
+                  <span class="k-chip">📅 Jun 05</span>
+                  <div class="k-avatar" style="background:#22c55e;color:#000;margin-left:auto">JP</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- COL: EN PROCESO -->
+          <div class="kanban-col">
+            <div class="col-header">
+              <div class="col-dot" style="background:var(--col-doing)"></div>
+              <span class="col-name">EN PROCESO</span>
+              <span class="col-count">5</span>
+            </div>
+            <div class="col-cards">
+
+              <div class="k-card priority-high">
+                <div class="k-card-top">
+                  <span class="k-tag tag-red">🚨 Urgente</span>
+                  <span class="k-card-id">HSP-071</span>
+                </div>
+                <div class="k-card-title">Cirugía apendicular — Quirófano 2</div>
+                <div class="k-card-meta">
+                  <span class="k-chip">⏱ 1h 20min</span>
+                  <div class="k-avatar" style="background:#ef4444;margin-left:auto">DC</div>
+                </div>
+              </div>
+
+              <div class="k-card priority-high">
+                <div class="k-card-top">
+                  <span class="k-tag tag-purple">Hospitalización</span>
+                  <span class="k-card-id">HSP-072</span>
+                </div>
+                <div class="k-card-title">Hospitalización pediátrica — López, 8 años</div>
+                <div class="k-card-meta">
+                  <span class="k-chip">🛏 Hab. 305</span>
+                  <div class="k-avatar" style="background:#8b5cf6;margin-left:auto">SM</div>
+                </div>
+              </div>
+
+              <div class="k-card priority-mid">
+                <div class="k-card-top">
+                  <span class="k-tag tag-teal">Tratamiento</span>
+                  <span class="k-card-id">HSP-073</span>
+                </div>
+                <div class="k-card-title">Quimioterapia ciclo 3 — Paciente Orozco</div>
+                <div class="k-card-meta">
+                  <span class="k-chip">⏱ 3h restantes</span>
+                  <div class="k-avatar" style="background:#1abc9c;margin-left:auto">BH</div>
+                </div>
+              </div>
+
+              <div class="k-card priority-mid">
+                <div class="k-card-top">
+                  <span class="k-tag tag-amber">Consulta</span>
+                  <span class="k-card-id">HSP-074</span>
+                </div>
+                <div class="k-card-title">Consulta ortopedia — revisión post-op</div>
+                <div class="k-card-meta">
+                  <span class="k-chip">🏥 Cons. 4B</span>
+                  <div class="k-avatar" style="background:#f59e0b;color:#000;margin-left:auto">NT</div>
+                </div>
+              </div>
+
+              <div class="k-card priority-low">
+                <div class="k-card-top">
+                  <span class="k-tag tag-cyan">Facturación</span>
+                  <span class="k-card-id">HSP-075</span>
+                </div>
+                <div class="k-card-title">Verificación cobros pendientes EPS Coosalud</div>
+                <div class="k-card-meta">
+                  <span class="k-chip">💰 $890K</span>
+                  <div class="k-avatar" style="background:#06b6d4;margin-left:auto">AF</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- COL: TERMINADO -->
+          <div class="kanban-col">
+            <div class="col-header">
+              <div class="col-dot" style="background:var(--col-done)"></div>
+              <span class="col-name">TERMINADO</span>
+              <span class="col-count">7</span>
+            </div>
+            <div class="col-cards">
+
+              <div class="k-card" style="opacity:0.75">
+                <div class="k-card-top">
+                  <span class="k-tag tag-green">✓ Alta</span>
+                  <span class="k-card-id">HSP-061</span>
+                </div>
+                <div class="k-card-title">Alta médica Sra. Fernández — Hab. 104</div>
+                <div class="k-card-meta">
+                  <span class="k-chip">✅ Hoy 10:15</span>
+                  <div class="k-avatar" style="background:#22c55e;color:#000;margin-left:auto">MR</div>
+                </div>
+              </div>
+
+              <div class="k-card" style="opacity:0.75">
+                <div class="k-card-top">
+                  <span class="k-tag tag-blue">✓ Registro</span>
+                  <span class="k-card-id">HSP-062</span>
+                </div>
+                <div class="k-card-title">Registro ingreso 5 pacientes consulta externa</div>
+                <div class="k-card-meta">
+                  <span class="k-chip">✅ Hoy 08:30</span>
+                  <div class="k-avatar" style="background:#2f81f7;margin-left:auto">CA</div>
+                </div>
+              </div>
+
+              <div class="k-card" style="opacity:0.75">
+                <div class="k-card-top">
+                  <span class="k-tag tag-cyan">✓ Factura</span>
+                  <span class="k-card-id">HSP-063</span>
+                </div>
+                <div class="k-card-title">Factura F-5498 pagada — Banco Davivienda</div>
+                <div class="k-card-meta">
+                  <span class="k-chip">✅ Ayer · $1.2M</span>
+                  <div class="k-avatar" style="background:#06b6d4;margin-left:auto">LP</div>
+                </div>
+              </div>
+
+              <div class="k-card" style="opacity:0.75">
+                <div class="k-card-top">
+                  <span class="k-tag tag-teal">✓ Tratamiento</span>
+                  <span class="k-card-id">HSP-064</span>
+                </div>
+                <div class="k-card-title">Tratamiento antibiótico completado — Torres</div>
+                <div class="k-card-meta">
+                  <span class="k-chip">✅ Jun 01</span>
+                  <div class="k-avatar" style="background:#1abc9c;margin-left:auto">BH</div>
+                </div>
+              </div>
+
+              <div class="k-card" style="opacity:0.75">
+                <div class="k-card-top">
+                  <span class="k-tag tag-amber">✓ Cita</span>
+                  <span class="k-card-id">HSP-065</span>
+                </div>
+                <div class="k-card-title">Cita endocrinología completada — Vargas</div>
+                <div class="k-card-meta">
+                  <span class="k-chip">✅ Jun 01 · 11:00</span>
+                  <div class="k-avatar" style="background:#f59e0b;color:#000;margin-left:auto">LR</div>
+                </div>
+              </div>
+
+              <div class="k-card" style="opacity:0.75">
+                <div class="k-card-top">
+                  <span class="k-tag tag-purple">✓ Hospitalización</span>
+                  <span class="k-card-id">HSP-066</span>
+                </div>
+                <div class="k-card-title">Hospitalización observación 24h completada</div>
+                <div class="k-card-meta">
+                  <span class="k-chip">✅ May 31</span>
+                  <div class="k-avatar" style="background:#8b5cf6;margin-left:auto">RG</div>
+                </div>
+              </div>
+
+              <div class="k-card" style="opacity:0.75">
+                <div class="k-card-top">
+                  <span class="k-tag tag-green">✓ Alta</span>
+                  <span class="k-card-id">HSP-067</span>
+                </div>
+                <div class="k-card-title">Alta pediátrica — niño Martínez, 5 días</div>
+                <div class="k-card-meta">
+                  <span class="k-chip">✅ May 31 · 16:00</span>
+                  <div class="k-avatar" style="background:#22c55e;color:#000;margin-left:auto">SM</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div><!-- /kanban -->
+
+        <!-- Quick info row -->
+        <div class="two-col" style="margin-top:20px">
+          <div class="section-card">
+            <div class="section-head">
+              <span>👨‍⚕️</span>
+              <span class="section-title">Médicos en Turno</span>
+              <span class="section-count">8 activos</span>
+            </div>
+            <div class="mini-list">
+              <div class="mini-item"><div class="mini-item-icon">🟢</div><div class="mini-item-text"><div class="mini-item-name">Dr. Luis Ramírez</div><div class="mini-item-sub">Cardiología · Turno mañana</div></div><span class="mini-item-val">5 citas</span></div>
+              <div class="mini-item"><div class="mini-item-icon">🟢</div><div class="mini-item-text"><div class="mini-item-name">Dra. Sara Molina</div><div class="mini-item-sub">Pediatría · Turno mañana</div></div><span class="mini-item-val">7 citas</span></div>
+              <div class="mini-item"><div class="mini-item-icon">🟢</div><div class="mini-item-text"><div class="mini-item-name">Dr. David Castro</div><div class="mini-item-sub">Cirugía · Turno mañana</div></div><span class="mini-item-val">2 cirugías</span></div>
+              <div class="mini-item"><div class="mini-item-icon">🟡</div><div class="mini-item-text"><div class="mini-item-name">Dra. Natalia Torres</div><div class="mini-item-sub">Ortopedia · Turno tarde</div></div><span class="mini-item-val">4 citas</span></div>
+            </div>
+          </div>
+          <div class="section-card">
+            <div class="section-head">
+              <span>🏥</span>
+              <span class="section-title">Ocupación de Pisos</span>
+              <span class="section-count">32 camas totales</span>
+            </div>
+            <div style="padding: 10px 14px 14px">
+              <div class="progress-row">
+                <div class="progress-label"><span>Piso 1 — UCI</span><span>8/8</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:100%;background:var(--accent-red)"></div></div>
+              </div>
+              <div class="progress-row">
+                <div class="progress-label"><span>Piso 2 — Cirugía</span><span>6/8</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:75%;background:var(--accent-amber)"></div></div>
+              </div>
+              <div class="progress-row">
+                <div class="progress-label"><span>Piso 3 — Medicina</span><span>5/8</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:62%;background:var(--accent-blue)"></div></div>
+              </div>
+              <div class="progress-row">
+                <div class="progress-label"><span>Piso 4 — Pediatría</span><span>3/8</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:37%;background:var(--accent-green)"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /view-dashboard -->
+
+      <!-- ══════════════ VIEW: PACIENTES ══════════════ -->
+      <div class="view" id="view-pacientes">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Gestión de Pacientes</div>
+            <div class="page-sub">142 pacientes registrados · 24 hospitalizados</div>
+          </div>
+          <div class="header-actions">
+            <button class="btn-sm">🔽 Filtrar</button>
+            <button class="btn-sm">📥 Exportar</button>
+            <button class="btn-sm primary" onclick="showModal('modal-paciente')">＋ Nuevo paciente</button>
+          </div>
+        </div>
+        <div class="metrics-grid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="metric-card"><div class="metric-top"><span class="metric-icon">🧑‍⚕️</span><span class="metric-delta up">↑ 5%</span></div><div class="metric-value">142</div><div class="metric-label">Total</div></div>
+          <div class="metric-card"><div class="metric-top"><span class="metric-icon">🛏️</span><span class="metric-delta down">↓ 2</span></div><div class="metric-value">24</div><div class="metric-label">Hospitalizados</div></div>
+          <div class="metric-card"><div class="metric-top"><span class="metric-icon">📅</span><span class="metric-delta up">↑ 8</span></div><div class="metric-value">38</div><div class="metric-label">Cita hoy</div></div>
+          <div class="metric-card"><div class="metric-top"><span class="metric-icon">🆕</span><span class="metric-delta up">↑ 3</span></div><div class="metric-value">7</div><div class="metric-label">Nuevos hoy</div></div>
+        </div>
+        <div class="section-card">
+          <div class="section-head">
+            <span>🧑‍⚕️</span>
+            <span class="section-title">Lista de Pacientes</span>
+            <span class="section-count">Mostrando 10 de 142</span>
+            <div class="section-tools">
+              <button class="btn-sm">Todos</button>
+              <button class="btn-sm">Hospitalizados</button>
+              <button class="btn-sm">Ambulatorios</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr>
+              <th>ID</th><th>Nombre</th><th>Edad</th><th>Tipo Sangre</th><th>Médico</th><th>Estado</th><th>Habitación</th><th>Ingreso</th>
+            </tr></thead>
+            <tbody id="tb-pacientes"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══════════════ VIEW: MÉDICOS ══════════════ -->
+      <div class="view" id="view-medicos">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Gestión de Médicos</div>
+            <div class="page-sub">28 médicos registrados · 8 en turno activo</div>
+          </div>
+          <div class="header-actions">
+            <button class="btn-sm primary" onclick="showModal('modal-medico')">＋ Nuevo médico</button>
+          </div>
+        </div>
+        <div class="metrics-grid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="metric-card"><div class="metric-top"><span class="metric-icon">👨‍⚕️</span></div><div class="metric-value">28</div><div class="metric-label">Total Médicos</div></div>
+          <div class="metric-card"><div class="metric-top"><span class="metric-icon">🟢</span></div><div class="metric-value">8</div><div class="metric-label">En Turno</div></div>
+          <div class="metric-card"><div class="metric-top"><span class="metric-icon">🏥</span></div><div class="metric-value">12</div><div class="metric-label">Especialidades</div></div>
+          <div class="metric-card"><div class="metric-top"><span class="metric-icon">📅</span></div><div class="metric-value">94</div><div class="metric-label">Citas esta semana</div></div>
+        </div>
+        <div class="section-card">
+          <div class="section-head"><span>👨‍⚕️</span><span class="section-title">Directorio de Médicos</span></div>
+          <table>
+            <thead><tr>
+              <th>ID</th><th>Nombre</th><th>Especialidad</th><th>Licencia</th><th>Turno</th><th>Estado</th><th>Citas Hoy</th>
+            </tr></thead>
+            <tbody id="tb-medicos"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══════════════ VIEW: CITAS ══════════════ -->
+      <div class="view" id="view-citas">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Gestión de Citas</div>
+            <div class="page-sub">38 citas programadas para hoy</div>
+          </div>
+          <div class="header-actions">
+            <button class="btn-sm primary" onclick="showModal('modal-cita')">＋ Agendar cita</button>
+          </div>
+        </div>
+        <div class="metrics-grid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="metric-card"><div class="metric-top"><span class="metric-icon">📅</span></div><div class="metric-value">38</div><div class="metric-label">Citas Hoy</div></div>
+          <div class="metric-card"><div class="metric-top"><span class="metric-icon">⏳</span><span class="metric-delta amber">9 pendientes</span></div><div class="metric-value">9</div><div class="metric-label">Por Confirmar</div></div>
+          <div class="metric-card"><div class="metric-top"><span class="metric-icon">✅</span></div><div class="metric-value">22</div><div class="metric-label">Confirmadas</div></div>
+          <div class="metric-card"><div class="metric-top"><span class="metric-icon">❌</span></div><div class="metric-value">3</div><div class="metric-label">Canceladas</div></div>
+        </div>
+        <div class="section-card">
+          <div class="section-head"><span>📅</span><span class="section-title">Citas del Día</span>
+            <div class="section-tools">
+              <button class="btn-sm">← Anterior</button>
+              <button class="btn-sm active">Hoy — 02 Jun</button>
+              <button class="btn-sm">Siguiente →</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>ID</th><th>Paciente</th><th>Médico</th><th>Especialidad</th><th>Hora</th><th>Tipo</th><th>Estado</th></tr></thead>
+            <tbody id="tb-citas"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══════════════ VIEW: HISTORIAS ══════════════ -->
+      <div class="view" id="view-historias">
+        <div class="page-header">
+          <div><div class="page-title">Historias Clínicas</div><div class="page-sub">Registro médico centralizado de todos los pacientes</div></div>
+          <div class="header-actions"><button class="btn-sm primary" onclick="showModal('modal-historia')">＋ Nueva historia</button></div>
+        </div>
+        <div class="section-card">
+          <div class="section-head"><span>📋</span><span class="section-title">Historias Recientes</span></div>
+          <table>
+            <thead><tr><th>ID</th><th>Paciente</th><th>Médico</th><th>Diagnóstico</th><th>Tratamiento</th><th>Fecha</th><th>Estado</th></tr></thead>
+            <tbody id="tb-historias"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══════════════ VIEW: HABITACIONES ══════════════ -->
+      <div class="view" id="view-habitaciones">
+        <div class="page-header">
+          <div><div class="page-title">Gestión de Habitaciones</div><div class="page-sub">32 camas totales · 24 ocupadas · 5 disponibles · 3 en mantenimiento</div></div>
+          <div class="header-actions"><button class="btn-sm primary" onclick="showModal('modal-habitacion')">＋ Asignar</button></div>
+        </div>
+        <div class="metrics-grid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="metric-card"><div class="metric-top"><span class="metric-icon">🛏️</span></div><div class="metric-value">32</div><div class="metric-label">Total Camas</div></div>
+          <div class="metric-card"><div class="metric-top"><span class="metric-icon">🔴</span></div><div class="metric-value" style="color:var(--accent-red)">24</div><div class="metric-label">Ocupadas</div></div>
+          <div class="metric-card"><div class="metric-top"><span class="metric-icon">🟢</span></div><div class="metric-value" style="color:var(--accent-green)">5</div><div class="metric-label">Disponibles</div></div>
+          <div class="metric-card"><div class="metric-top"><span class="metric-icon">🔧</span></div><div class="metric-value" style="color:var(--accent-amber)">3</div><div class="metric-label">Mantenimiento</div></div>
+        </div>
+        <div class="section-card">
+          <div class="section-head"><span>🏥</span><span class="section-title">Mapa de Habitaciones</span>
+            <div class="section-tools">
+              <button class="btn-sm">Piso 1 UCI</button>
+              <button class="btn-sm">Piso 2 Cirugía</button>
+              <button class="btn-sm">Piso 3 Medicina</button>
+              <button class="btn-sm">Piso 4 Pediatría</button>
+            </div>
+          </div>
+          <div class="rooms-grid" id="rooms-grid"></div>
+        </div>
+      </div>
+
+      <!-- ══════════════ VIEW: FACTURACIÓN ══════════════ -->
+      <div class="view" id="view-facturacion">
+        <div class="page-header">
+          <div><div class="page-title">Gestión de Facturación</div><div class="page-sub">7 facturas pendientes de pago</div></div>
+          <div class="header-actions">
+            <button class="btn-sm">📊 Reporte</button>
+            <button class="btn-sm primary" onclick="showModal('modal-factura')">＋ Nueva factura</button>
+          </div>
+        </div>
+        <div class="metrics-grid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="metric-card"><div class="metric-top"><span class="metric-icon">💳</span><span class="metric-delta up">↑ 8.4%</span></div><div class="metric-value" style="font-size:18px">$48.2M</div><div class="metric-label">Facturado Mes</div></div>
+          <div class="metric-card"><div class="metric-top"><span class="metric-icon">✅</span></div><div class="metric-value" style="color:var(--accent-green)">41</div><div class="metric-label">Facturas Pagadas</div></div>
+          <div class="metric-card"><div class="metric-top"><span class="metric-icon">⏳</span></div><div class="metric-value" style="color:var(--accent-amber)">7</div><div class="metric-label">Pendientes</div></div>
+          <div class="metric-card"><div class="metric-top"><span class="metric-icon">❌</span></div><div class="metric-value" style="color:var(--accent-red)">$3.1M</div><div class="metric-label">Por Cobrar</div></div>
+        </div>
+        <div class="section-card">
+          <div class="section-head"><span>💳</span><span class="section-title">Facturas Recientes</span></div>
+          <table>
+            <thead><tr><th>Número</th><th>Paciente</th><th>Concepto</th><th>Subtotal</th><th>IVA</th><th>Total</th><th>Estado</th><th>Fecha</th></tr></thead>
+            <tbody id="tb-facturas"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ════ MODALES ════ -->
+<!-- Modal Nuevo (genérico) -->
+<div class="modal-overlay" id="modal-nuevo">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Nuevo Registro</span>
+      <button class="modal-close" onclick="closeModal('modal-nuevo')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--text-secondary);margin-bottom:16px;font-size:12px">Selecciona qué tipo de registro deseas crear:</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="k-card" onclick="closeModal('modal-nuevo');showModal('modal-paciente')" style="text-align:center;padding:18px">
+          <div style="font-size:28px;margin-bottom:6px">🧑‍⚕️</div>
+          <div style="font-weight:700;font-size:13px">Paciente</div>
+        </div>
+        <div class="k-card" onclick="closeModal('modal-nuevo');showModal('modal-medico')" style="text-align:center;padding:18px">
+          <div style="font-size:28px;margin-bottom:6px">👨‍⚕️</div>
+          <div style="font-weight:700;font-size:13px">Médico</div>
+        </div>
+        <div class="k-card" onclick="closeModal('modal-nuevo');showModal('modal-cita')" style="text-align:center;padding:18px">
+          <div style="font-size:28px;margin-bottom:6px">📅</div>
+          <div style="font-weight:700;font-size:13px">Cita</div>
+        </div>
+        <div class="k-card" onclick="closeModal('modal-nuevo');showModal('modal-factura')" style="text-align:center;padding:18px">
+          <div style="font-size:28px;margin-bottom:6px">💳</div>
+          <div style="font-weight:700;font-size:13px">Factura</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn-sm" onclick="closeModal('modal-nuevo')">Cancelar</button></div>
+  </div>
+</div>
+
+<!-- Modal Paciente -->
+<div class="modal-overlay" id="modal-paciente">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">🧑‍⚕️ Nuevo Paciente</span>
+      <button class="modal-close" onclick="closeModal('modal-paciente')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Nombre</label><input class="form-input" type="text" placeholder="Nombre completo"></div>
+        <div class="form-group"><label class="form-label">Documento</label><input class="form-input" type="text" placeholder="CC / TI / Pasaporte"></div>
+        <div class="form-group"><label class="form-label">Fecha Nacimiento</label><input class="form-input" type="date"></div>
+        <div class="form-group"><label class="form-label">Tipo de Sangre</label>
+          <select class="form-input form-select">
+            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+            <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Teléfono</label><input class="form-input" type="tel" placeholder="Celular / Fijo"></div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" placeholder="correo@ejemplo.com"></div>
+        <div class="form-group full"><label class="form-label">Dirección</label><input class="form-input" type="text" placeholder="Dirección completa"></div>
+        <div class="form-group"><label class="form-label">EPS / Aseguradora</label><input class="form-input" type="text" placeholder="Nombre EPS"></div>
+        <div class="form-group"><label class="form-label">Médico Asignado</label>
+          <select class="form-input form-select">
+            <option>Dr. Luis Ramírez</option><option>Dra. Sara Molina</option>
+            <option>Dr. David Castro</option><option>Dra. Natalia Torres</option>
+          </select>
+        </div>
+        <div class="form-group full"><label class="form-label">Alergias / Antecedentes</label><textarea class="form-input" rows="2" placeholder="Alergias conocidas, antecedentes relevantes…"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm" onclick="closeModal('modal-paciente')">Cancelar</button>
+      <button class="btn-sm primary" onclick="saveAndClose('modal-paciente','Paciente registrado exitosamente')">Guardar Paciente</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Médico -->
+<div class="modal-overlay" id="modal-medico">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">👨‍⚕️ Nuevo Médico</span>
+      <button class="modal-close" onclick="closeModal('modal-medico')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Nombre</label><input class="form-input" type="text" placeholder="Nombre completo"></div>
+        <div class="form-group"><label class="form-label">N° Licencia</label><input class="form-input" type="text" placeholder="MED-XXXX-COL"></div>
+        <div class="form-group"><label class="form-label">Especialidad</label>
+          <select class="form-input form-select">
+            <option>Cardiología</option><option>Pediatría</option><option>Cirugía</option>
+            <option>Ortopedia</option><option>Neurología</option><option>Oncología</option>
+            <option>Medicina General</option><option>Urgencias</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Turno</label>
+          <select class="form-input form-select"><option>Mañana</option><option>Tarde</option><option>Noche</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" placeholder="medico@hospital.co"></div>
+        <div class="form-group"><label class="form-label">Teléfono</label><input class="form-input" type="tel" placeholder="Celular"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm" onclick="closeModal('modal-medico')">Cancelar</button>
+      <button class="btn-sm primary" onclick="saveAndClose('modal-medico','Médico registrado exitosamente')">Guardar Médico</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Cita -->
+<div class="modal-overlay" id="modal-cita">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">📅 Agendar Cita</span>
+      <button class="modal-close" onclick="closeModal('modal-cita')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Paciente</label><input class="form-input" type="text" placeholder="Buscar paciente…"></div>
+        <div class="form-group"><label class="form-label">Médico</label>
+          <select class="form-input form-select">
+            <option>Dr. Luis Ramírez</option><option>Dra. Sara Molina</option>
+            <option>Dr. David Castro</option><option>Dra. Natalia Torres</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Fecha</label><input class="form-input" type="date"></div>
+        <div class="form-group"><label class="form-label">Hora</label><input class="form-input" type="time"></div>
+        <div class="form-group"><label class="form-label">Tipo</label>
+          <select class="form-input form-select"><option>Consulta Externa</option><option>Urgente</option><option>Control</option><option>Procedimiento</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Estado</label>
+          <select class="form-input form-select"><option>Pendiente</option><option>Confirmada</option></select>
+        </div>
+        <div class="form-group full"><label class="form-label">Motivo</label><textarea class="form-input" rows="2" placeholder="Describa el motivo de la cita…"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm" onclick="closeModal('modal-cita')">Cancelar</button>
+      <button class="btn-sm primary" onclick="saveAndClose('modal-cita','Cita agendada exitosamente')">Agendar Cita</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Historia -->
+<div class="modal-overlay" id="modal-historia">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">📋 Nueva Historia Clínica</span>
+      <button class="modal-close" onclick="closeModal('modal-historia')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Paciente</label><input class="form-input" placeholder="Buscar paciente…"></div>
+        <div class="form-group"><label class="form-label">Médico</label><input class="form-input" placeholder="Médico tratante"></div>
+        <div class="form-group full"><label class="form-label">Diagnóstico</label><textarea class="form-input" rows="2" placeholder="Diagnóstico principal…"></textarea></div>
+        <div class="form-group full"><label class="form-label">Tratamiento</label><textarea class="form-input" rows="2" placeholder="Plan de tratamiento…"></textarea></div>
+        <div class="form-group"><label class="form-label">Alergias</label><input class="form-input" placeholder="Alergias conocidas"></div>
+        <div class="form-group"><label class="form-label">Estado</label>
+          <select class="form-input form-select"><option>Activa</option><option>Cerrada</option><option>En revisión</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm" onclick="closeModal('modal-historia')">Cancelar</button>
+      <button class="btn-sm primary" onclick="saveAndClose('modal-historia','Historia clínica creada')">Guardar Historia</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Habitación -->
+<div class="modal-overlay" id="modal-habitacion">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">🛏️ Asignar Habitación</span>
+      <button class="modal-close" onclick="closeModal('modal-habitacion')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Habitación</label>
+          <select class="form-input form-select"><option>101 - UCI</option><option>205 - Disponible</option><option>312 - Disponible</option><option>408 - Pediatría</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Paciente</label><input class="form-input" placeholder="Buscar paciente…"></div>
+        <div class="form-group"><label class="form-label">Fecha Ingreso</label><input class="form-input" type="date"></div>
+        <div class="form-group"><label class="form-label">Días Estimados</label><input class="form-input" type="number" placeholder="0" min="1"></div>
+        <div class="form-group full"><label class="form-label">Diagnóstico Ingreso</label><textarea class="form-input" rows="2" placeholder="Diagnóstico de hospitalización…"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm" onclick="closeModal('modal-habitacion')">Cancelar</button>
+      <button class="btn-sm primary" onclick="saveAndClose('modal-habitacion','Habitación asignada correctamente')">Asignar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Factura -->
+<div class="modal-overlay" id="modal-factura">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">💳 Nueva Factura</span>
+      <button class="modal-close" onclick="closeModal('modal-factura')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Paciente</label><input class="form-input" placeholder="Buscar paciente…"></div>
+        <div class="form-group"><label class="form-label">Concepto</label>
+          <select class="form-input form-select"><option>Hospitalización</option><option>Consulta</option><option>Cirugía</option><option>Medicamentos</option><option>Procedimientos</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Subtotal ($)</label><input class="form-input" type="number" placeholder="0"></div>
+        <div class="form-group"><label class="form-label">IVA (%)</label><input class="form-input" type="number" placeholder="19" value="19"></div>
+        <div class="form-group"><label class="form-label">Forma de Pago</label>
+          <select class="form-input form-select"><option>Tarjeta</option><option>Efectivo</option><option>EPS</option><option>Transferencia</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Fecha Vencimiento</label><input class="form-input" type="date"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm" onclick="closeModal('modal-factura')">Cancelar</button>
+      <button class="btn-sm primary" onclick="saveAndClose('modal-factura','Factura generada exitosamente')">Generar Factura</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">✅ <span id="toast-msg">Guardado exitosamente</span></div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════ */
+function navigate(view, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  if (el) el.classList.add('active');
+  document.getElementById('breadcrumb-label').textContent =
+    el ? el.textContent.trim() : view;
+}
+
+/* ═══════════════════════════════════════════════
+   MODAL
+═══════════════════════════════════════════════ */
+function showModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+function saveAndClose(modalId, msg) {
+  closeModal(modalId);
+  showToast(msg);
+}
+
+/* ═══════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════ */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ═══════════════════════════════════════════════
+   FILTER BUTTONS
+═══════════════════════════════════════════════ */
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    this.closest('.kanban-filters')?.querySelectorAll('.filter-btn')
+      .forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+/* ═══════════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════════ */
+const pacientes = [
+  {id:'P-001',nombre:'Carlos García López',edad:45,sangre:'O+',medico:'Dr. Ramírez',estado:'Hospitalizado',hab:'201',ingreso:'2026-05-28'},
+  {id:'P-002',nombre:'María Fernández Ruiz',edad:32,sangre:'A+',medico:'Dra. Molina',estado:'Ambulatorio',hab:'—',ingreso:'2026-06-01'},
+  {id:'P-003',nombre:'Juan López Morales',edad:8,sangre:'B+',medico:'Dra. Molina',estado:'Hospitalizado',hab:'305',ingreso:'2026-05-30'},
+  {id:'P-004',nombre:'Ana Martínez Herrera',edad:60,sangre:'AB-',medico:'Dr. Ramírez',estado:'Citado',hab:'—',ingreso:'2026-06-02'},
+  {id:'P-005',nombre:'Pedro Orozco Sánchez',edad:55,sangre:'A-',medico:'Dr. Bedoya',estado:'Hospitalizado',hab:'112',ingreso:'2026-05-25'},
+  {id:'P-006',nombre:'Lucía Vargas Gómez',edad:28,sangre:'O-',medico:'Dr. Ramírez',estado:'Ambulatorio',hab:'—',ingreso:'2026-06-01'},
+  {id:'P-007',nombre:'Roberto Torres Díaz',edad:41,sangre:'B-',medico:'Dr. Bedoya',estado:'Alta',hab:'—',ingreso:'2026-05-27'},
+  {id:'P-008',nombre:'Sofía Herrera Castillo',edad:15,sangre:'O+',medico:'Dra. Molina',estado:'Hospitalizado',hab:'408',ingreso:'2026-06-01'},
+  {id:'P-009',nombre:'Miguel Ángel Reyes',edad:67,sangre:'A+',medico:'Dr. Ramírez',estado:'Hospitalizado',hab:'103',ingreso:'2026-05-29'},
+  {id:'P-010',nombre:'Valentina Cruz Pinto',edad:35,sangre:'AB+',medico:'Dra. Torres',estado:'Citado',hab:'—',ingreso:'2026-06-02'},
+];
+
+const medicos = [
+  {id:'M-01',nombre:'Dr. Luis Ramírez',esp:'Cardiología',lic:'MED-2045-COL',turno:'Mañana',estado:'Activo',citas:5},
+  {id:'M-02',nombre:'Dra. Sara Molina',esp:'Pediatría',lic:'MED-1892-COL',turno:'Mañana',estado:'Activo',citas:7},
+  {id:'M-03',nombre:'Dr. David Castro',esp:'Cirugía General',lic:'MED-2210-COL',turno:'Mañana',estado:'Activo',citas:2},
+  {id:'M-04',nombre:'Dra. Natalia Torres',esp:'Ortopedia',lic:'MED-1754-COL',turno:'Tarde',estado:'Activo',citas:4},
+  {id:'M-05',nombre:'Dr. Bernardo Herrera',esp:'Oncología',lic:'MED-1630-COL',turno:'Mañana',estado:'Activo',citas:3},
+  {id:'M-06',nombre:'Dra. Carmen Vélez',esp:'Neurología',lic:'MED-2089-COL',turno:'Noche',estado:'Activo',citas:0},
+  {id:'M-07',nombre:'Dr. Felipe Arango',esp:'Medicina General',lic:'MED-1420-COL',turno:'Tarde',estado:'Activo',citas:8},
+  {id:'M-08',nombre:'Dra. Isabela Niño',esp:'Urgencias',lic:'MED-2334-COL',turno:'Noche',estado:'Vacaciones',citas:0},
+];
+
+const citas = [
+  {id:'C-815',pac:'Carlos García',med:'Dr. Ramírez',esp:'Cardiología',hora:'09:30',tipo:'Urgente',estado:'Confirmada'},
+  {id:'C-816',pac:'Ana Martínez',med:'Dr. Ramírez',esp:'Cardiología',hora:'10:00',tipo:'Control',estado:'Confirmada'},
+  {id:'C-817',pac:'Sofía Herrera',med:'Dra. Molina',esp:'Pediatría',hora:'10:30',tipo:'Consulta',estado:'Confirmada'},
+  {id:'C-818',pac:'Valentina Cruz',med:'Dra. Torres',esp:'Ortopedia',hora:'11:00',tipo:'Control',estado:'Pendiente'},
+  {id:'C-819',pac:'Miguel Reyes',med:'Dr. Ramírez',esp:'Cardiología',hora:'11:30',tipo:'Consulta',estado:'Pendiente'},
+  {id:'C-820',pac:'Lucía Vargas',med:'Dr. Arango',esp:'Med. General',hora:'14:00',tipo:'Consulta',estado:'Confirmada'},
+  {id:'C-821',pac:'Pedro Orozco',med:'Dr. Herrera',esp:'Oncología',hora:'14:30',tipo:'Tratamiento',estado:'En curso'},
+  {id:'C-822',pac:'Juan López',med:'Dra. Molina',esp:'Pediatría',hora:'15:00',tipo:'Control',estado:'Pendiente'},
+  {id:'C-823',pac:'Roberto Torres',med:'Dr. Castro',esp:'Cirugía',hora:'15:30',tipo:'Post-op',estado:'Cancelada'},
+];
+
+const historias = [
+  {id:'HC-1001',pac:'Carlos García',med:'Dr. Ramírez',diag:'Arritmia Cardíaca',trat:'Amiodarona 200mg',fecha:'2026-06-01',estado:'Activa'},
+  {id:'HC-1002',pac:'María Fernández',med:'Dr. Arango',diag:'Hipertensión arterial',trat:'Enalapril 10mg/día',fecha:'2026-06-01',estado:'Activa'},
+  {id:'HC-1003',pac:'Juan López',med:'Dra. Molina',diag:'Neumonía bacteriana',trat:'Amoxicilina IV',fecha:'2026-05-30',estado:'Activa'},
+  {id:'HC-1004',pac:'Pedro Orozco',med:'Dr. Herrera',diag:'Ca. Colon estadio III',trat:'Quimioterapia FOLFOX',fecha:'2026-05-25',estado:'Activa'},
+  {id:'HC-1005',pac:'Roberto Torres',med:'Dr. Bedoya',diag:'Fractura tibia izquierda',trat:'Cirugía + Inmovilización',fecha:'2026-05-27',estado:'Cerrada'},
+  {id:'HC-1006',pac:'Sofía Herrera',med:'Dra. Molina',diag:'Asma bronquial aguda',trat:'Broncodilatadores',fecha:'2026-06-01',estado:'Activa'},
+];
+
+const facturas = [
+  {num:'F-5501',pac:'Carlos García',concepto:'Hospitalización',sub:'1.000.000',iva:'190.000',total:'1.190.000',estado:'Pendiente',fecha:'2026-06-05'},
+  {num:'F-5500',pac:'Roberto Torres',concepto:'Cirugía ortopédica',sub:'3.200.000',iva:'608.000',total:'3.808.000',estado:'Pagada',fecha:'2026-05-31'},
+  {num:'F-5499',pac:'Pedro Orozco',concepto:'Quimioterapia ciclo 3',sub:'2.500.000',iva:'475.000',total:'2.975.000',estado:'Pendiente',fecha:'2026-06-10'},
+  {num:'F-5498',pac:'María Fernández',concepto:'Consulta externa',sub:'150.000',iva:'28.500',total:'178.500',estado:'Pagada',fecha:'2026-06-01'},
+  {num:'F-5497',pac:'Juan López',concepto:'Hospitalización pediátrica',sub:'800.000',iva:'152.000',total:'952.000',estado:'Pendiente',fecha:'2026-06-08'},
+  {num:'F-5496',pac:'Valentina Cruz',concepto:'Consulta ortopedia',sub:'200.000',iva:'38.000',total:'238.000',estado:'Pagada',fecha:'2026-06-01'},
+  {num:'F-5495',pac:'Ana Martínez',concepto:'Exámenes cardiología',sub:'450.000',iva:'85.500',total:'535.500',estado:'Pendiente',fecha:'2026-06-07'},
+];
+
+const habitaciones = [
+  {num:'101',tipo:'UCI',estado:'occupied',pac:'C. García'},
+  {num:'102',tipo:'UCI',estado:'occupied',pac:'M. Reyes'},
+  {num:'103',tipo:'UCI',estado:'occupied',pac:'L. Peña'},
+  {num:'104',tipo:'UCI',estado:'occupied',pac:'R. Mora'},
+  {num:'105',tipo:'UCI',estado:'occupied',pac:'F. Díaz'},
+  {num:'106',tipo:'UCI',estado:'occupied',pac:'B. León'},
+  {num:'107',tipo:'UCI',estado:'available',pac:''},
+  {num:'108',tipo:'UCI',estado:'maintenance',pac:'Mantenimiento'},
+  {num:'201',tipo:'Cirugía',estado:'occupied',pac:'P. Orozco'},
+  {num:'202',tipo:'Cirugía',estado:'occupied',pac:'N. Vargas'},
+  {num:'203',tipo:'Cirugía',estado:'occupied',pac:'K. Ríos'},
+  {num:'204',tipo:'Cirugía',estado:'occupied',pac:'T. Pardo'},
+  {num:'205',tipo:'Cirugía',estado:'available',pac:''},
+  {num:'206',tipo:'Cirugía',estado:'available',pac:''},
+  {num:'207',tipo:'Cirugía',estado:'occupied',pac:'H. Soto'},
+  {num:'208',tipo:'Cirugía',estado:'maintenance',pac:'Mantenimiento'},
+  {num:'301',tipo:'Medicina',estado:'occupied',pac:'J. Ramos'},
+  {num:'302',tipo:'Medicina',estado:'occupied',pac:'C. López'},
+  {num:'303',tipo:'Medicina',estado:'occupied',pac:'A. Fuentes'},
+  {num:'304',tipo:'Medicina',estado:'available',pac:''},
+  {num:'305',tipo:'Medicina',estado:'occupied',pac:'J. López'},
+  {num:'306',tipo:'Medicina',estado:'occupied',pac:'E. Torres'},
+  {num:'307',tipo:'Medicina',estado:'occupied',pac:'P. Niño'},
+  {num:'308',tipo:'Medicina',estado:'maintenance',pac:'Mantenimiento'},
+  {num:'401',tipo:'Pediatría',estado:'occupied',pac:'S. Herrera'},
+  {num:'402',tipo:'Pediatría',estado:'available',pac:''},
+  {num:'403',tipo:'Pediatría',estado:'available',pac:''},
+  {num:'404',tipo:'Pediatría',estado:'occupied',pac:'L. Gómez'},
+  {num:'405',tipo:'Pediatría',estado:'available',pac:''},
+  {num:'406',tipo:'Pediatría',estado:'occupied',pac:'M. Ruiz'},
+  {num:'407',tipo:'Pediatría',estado:'available',pac:''},
+  {num:'408',tipo:'Pediatría',estado:'occupied',pac:'V. Cano'},
+];
+
+/* ═══════════════════════════════════════════════
+   RENDER TABLES
+═══════════════════════════════════════════════ */
+function estadoBadge(e) {
+  const m = {
+    'Hospitalizado':'s-hosp','Ambulatorio':'s-active','Citado':'s-pending',
+    'Alta':'s-inactive','Activo':'s-active','Vacaciones':'s-inactive',
+    'Confirmada':'s-active','Pendiente':'s-pending','En curso':'s-hosp',
+    'Cancelada':'s-cancelled','Activa':'s-active','Cerrada':'s-inactive',
+    'Pagada':'s-paid','En revisión':'s-pending',
+  };
+  return `<span class="badge ${m[e]||'s-inactive'}">${e}</span>`;
+}
+
+function renderPacientes() {
+  document.getElementById('tb-pacientes').innerHTML = pacientes.map(p => `
+    <tr onclick="showToast('Paciente: ${p.nombre}')">
+      <td class="td-id">${p.id}</td>
+      <td><b>${p.nombre}</b></td>
+      <td>${p.edad} años</td>
+      <td><span class="badge s-active">${p.sangre}</span></td>
+      <td>${p.medico}</td>
+      <td>${estadoBadge(p.estado)}</td>
+      <td>${p.hab}</td>
+      <td style="color:var(--text-muted)">${p.ingreso}</td>
+    </tr>`).join('');
+}
+
+function renderMedicos() {
+  document.getElementById('tb-medicos').innerHTML = medicos.map(m => `
+    <tr onclick="showToast('Médico: ${m.nombre}')">
+      <td class="td-id">${m.id}</td>
+      <td><b>${m.nombre}</b></td>
+      <td><span class="k-tag tag-teal">${m.esp}</span></td>
+      <td class="td-id">${m.lic}</td>
+      <td>${m.turno}</td>
+      <td>${estadoBadge(m.estado)}</td>
+      <td style="font-weight:700;color:var(--accent-blue)">${m.citas}</td>
+    </tr>`).join('');
+}
+
+function renderCitas() {
+  const col = {Confirmada:'tag-green',Pendiente:'tag-amber','En curso':'tag-purple',Cancelada:'tag-red'};
+  document.getElementById('tb-citas').innerHTML = citas.map(c => `
+    <tr onclick="showToast('Cita ${c.id}: ${c.pac}')">
+      <td class="td-id">${c.id}</td>
+      <td><b>${c.pac}</b></td>
+      <td>${c.med}</td>
+      <td><span class="k-tag tag-teal">${c.esp}</span></td>
+      <td style="font-weight:700">${c.hora}</td>
+      <td><span class="k-tag tag-blue">${c.tipo}</span></td>
+      <td><span class="k-tag ${col[c.estado]||'tag-blue'}">${c.estado}</span></td>
+    </tr>`).join('');
+}
+
+function renderHistorias() {
+  document.getElementById('tb-historias').innerHTML = historias.map(h => `
+    <tr onclick="showToast('Historia ${h.id}: ${h.pac}')">
+      <td class="td-id">${h.id}</td>
+      <td><b>${h.pac}</b></td>
+      <td>${h.med}</td>
+      <td>${h.diag}</td>
+      <td style="color:var(--text-muted)">${h.trat}</td>
+      <td style="color:var(--text-muted)">${h.fecha}</td>
+      <td>${estadoBadge(h.estado)}</td>
+    </tr>`).join('');
+}
+
+function renderFacturas() {
+  document.getElementById('tb-facturas').innerHTML = facturas.map(f => `
+    <tr onclick="showToast('Factura ${f.num}')">
+      <td class="td-id">${f.num}</td>
+      <td><b>${f.pac}</b></td>
+      <td>${f.concepto}</td>
+      <td>$${f.sub}</td>
+      <td>$${f.iva}</td>
+      <td style="font-weight:700;color:var(--accent-blue)">$${f.total}</td>
+      <td>${estadoBadge(f.estado)}</td>
+      <td style="color:var(--text-muted)">${f.fecha}</td>
+    </tr>`).join('');
+}
+
+function renderHabitaciones() {
+  document.getElementById('rooms-grid').innerHTML = habitaciones.map(h => `
+    <div class="room-card ${h.estado}" onclick="showToast('Habitación ${h.num} — ${h.estado}')">
+      <div class="room-num">${h.num}</div>
+      <div class="room-type">${h.tipo}</div>
+      <div class="room-status-dot"></div>
+      <div class="room-patient">${h.pac || (h.estado==='available'?'Disponible':'—')}</div>
+    </div>`).join('');
+}
+
+/* ═══════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════ */
+renderPacientes();
+renderMedicos();
+renderCitas();
+renderHistorias();
+renderFacturas();
+renderHabitaciones();
+</script>
+</body>
+</html>
